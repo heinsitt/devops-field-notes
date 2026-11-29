@@ -17,6 +17,7 @@ up twice, and the reason I chose them the first time.
 | [Kubernetes](notes/kubernetes.md) | The ten commands that cover most of a shift |
 | [Kubernetes CLI](notes/kubernetes-cli.md) | Contexts, reading the cluster, logs and debug, apply and rollback, jobs and secrets, nodes and capacity, RBAC, output shaping |
 | [Observability](notes/observability.md) | PromQL worth memorising, and alert rules that do not page at 3am for nothing |
+| [Observability CLI](notes/observability-cli.md) | Metrics endpoints and promtool, the Prometheus and Alertmanager APIs, Grafana, Loki, Zabbix, Datadog, and a triage order |
 
 ## How these are written
 
