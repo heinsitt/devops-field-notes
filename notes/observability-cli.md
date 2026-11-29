@@ -104,3 +104,123 @@ amtool silence expire <silence-id> --alertmanager.url=http://localhost:9093
 Silences are matched by label, so a typo in the matcher silences nothing and looks
 like a broken alert. `silence query` right after adding is the check that costs two
 seconds.
+
+## 5. Grafana
+
+```bash
+curl -s -H "Authorization: Bearer $GRAFANA_TOKEN" http://localhost:3000/api/health
+curl -s -H "Authorization: Bearer $GRAFANA_TOKEN" \
+  'http://localhost:3000/api/search?type=dash-db&query=api' | jq -r '.[].title'
+curl -s -H "Authorization: Bearer $GRAFANA_TOKEN" \
+  http://localhost:3000/api/dashboards/uid/api-overview | jq '.dashboard.title'
+```
+
+`/api/health` is unauthenticated and answers "is Grafana alive" without touching the
+database. `search` is how you find a dashboard by name when you cannot remember which
+folder someone buried it in.
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $GRAFANA_TOKEN" -H 'Content-Type: application/json' \
+  http://localhost:3000/api/annotations \
+  -d '{"text":"deploy api 1.4.0","tags":["deploy","api"],"time":'"$(date +%s000)"'}'
+```
+
+Annotating deploys turns a latency graph into a story: the spike lines up with a
+marker instead of a guess. Wire the same call into the pipeline and nobody has to
+remember to add it.
+
+```bash
+grafana-cli admin reset-admin-password
+docker exec -it grafana grafana-cli plugins ls
+```
+
+`grafana-cli` must run as the Grafana user, which in a container means `docker exec`.
+Running it as root on a host install leaves files Grafana cannot read on restart.
+
+## 6. Logs: journald and Loki
+
+```bash
+journalctl -u api --since "15 min ago" -p warning -o short-iso
+journalctl --since "1 hour ago" --grep "OOM|panic" --no-pager
+```
+
+`-o short-iso` keeps timestamps sortable and comparable with Grafana's. `--grep`
+searches the message body, which is not the same as `-u` filtering by unit: use both
+when you know the service and the word.
+
+```bash
+export LOKI_ADDR=http://localhost:3100
+logcli query '{app="api"} |= "error"' --since=1h --limit=50
+logcli query '{namespace="payments"} |~ "(?i)timeout|refused"' --since=30m
+logcli labels app
+logcli series '{app="api"}' --since=6h
+```
+
+Label selectors are indexed and cheap; the filter after the pipe scans the matching
+streams. `|=` is a substring match, `|~` is a regex, and `!=` excludes. Put the
+narrowest label first: `{app="api", namespace="payments"}` beats a regex over
+everything.
+
+## 7. Zabbix
+
+```bash
+zabbix_get -s 10.0.0.5 -k agent.ping
+zabbix_get -s 10.0.0.5 -k system.cpu.load[all,avg1]
+zabbix_get -s 10.0.0.5 -k vfs.fs.size[/,pfree]
+zabbix_sender -z 10.0.0.5 -s web-01 -k trap.custom -o 1
+```
+
+`zabbix_get` asks the agent the same question the server asks, from the server side.
+If it works here but the item is unsupported in the UI, the problem is the template or
+the item key, not the network. `zabbix_sender` is how a script pushes a trap without
+an agent item.
+
+```bash
+curl -s -H "Content-Type: application/json-rpc" -H "Authorization: Bearer $ZBX_TOKEN" \
+  -d '{"jsonrpc":"2.0","method":"problem.get","params":{"recent":true,"sortfield":["eventid"],"sortorder":"DESC"},"id":1}' \
+  http://zabbix.internal/api_jsonrpc.php | jq -r '.result[] | "\(.name)\t\(.severity)"'
+```
+
+Every Zabbix API call is JSON-RPC 2.0 with an `id`. A token from `user.login` goes in
+the `Authorization` header on modern versions; older ones want `auth` in the body,
+which is the usual reason a working curl example fails on an old server.
+
+## 8. Datadog
+
+```bash
+dog metrics query 'avg:system.cpu.user{service:api}' --start 1h
+dog event post "deploy api 1.4.0" --tags deploy,service:api
+sudo datadog-agent status | head -40
+```
+
+`datadog-agent status` is the one people skip: it shows forwarder errors, which is
+why metrics can be missing while the app looks healthy. `dog` is the legacy CLI but
+still the quickest way to query a metric from a terminal.
+
+```bash
+curl -s -G 'https://api.datadoghq.com/api/v1/query' \
+  --data-urlencode 'from='$(date -d '-1 hour' +%s) \
+  --data-urlencode 'to='$(date +%s) \
+  --data-urlencode 'query=avg:system.cpu.user{service:api} by {host}' \
+  -H "DD-API-KEY: $DD_API_KEY" -H "DD-APPLICATION-KEY: $DD_APP_KEY" \
+  | jq -r '.series[] | "\(.scope)\t\(.pointlist[-1][1])"'
+```
+
+Two keys, two jobs: `DD-API-KEY` writes, `DD-APPLICATION-KEY` reads. A read that
+returns 403 is almost always the application key missing or scoped to the wrong org.
+
+## 9. The triage order that actually works
+
+1. **Endpoint** — `curl` the metrics or health URL. No numbers, no dashboard.
+2. **Targets** — is the scrape `up`? A blank graph is often a dead exporter.
+3. **Errors** — error ratio against the same hour yesterday, not against zero.
+4. **Latency** — p95 and p99, because the average hides the users who are suffering.
+5. **Change** — deploys, config edits, annotations. Most incidents have a timestamp.
+6. **Saturation** — CPU, memory, disk, connections, queue depth.
+
+Write the timeline as you go: "14:02 deploy, 14:05 error ratio 0.3 to 4 percent,
+14:07 rollback". The timeline is the incident report, and it is much easier to write
+while the evidence is on screen.
+
+Dashboards are for humans, alerts are for machines, and every alert should carry a
+link to the runbook that says what to do at 3am.
