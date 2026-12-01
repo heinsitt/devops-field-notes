@@ -110,3 +110,115 @@ exists to stop exactly the thing you are about to do.
 
 Remote backends with locking (S3 plus DynamoDB, or Terraform Cloud) are the default for
 a team. Local state on a laptop is how two engineers overwrite each other's work.
+
+## 5. Import and drift
+
+```bash
+terraform import aws_s3_bucket.logs logs-bucket-name
+terraform plan -generate-config-out=generated.tf
+```
+
+`import` writes the object into state, not into configuration. On Terraform 1.5 and
+later the better path is an import block plus `-generate-config-out`, which writes the
+matching HCL for you to review:
+
+```hcl
+import {
+  to = aws_s3_bucket.logs
+  id = "logs-bucket-name"
+}
+```
+
+Never import straight into a plan you are about to apply without reading it: a
+half-written resource block usually shows up as a long list of changes to attributes
+you never set.
+
+```bash
+terraform plan -refresh-only
+terraform plan -detailed-exitcode > /dev/null; echo "drift exit=$?"
+```
+
+A scheduled drift check is just `plan -detailed-exitcode` with exit code `2` treated as
+"someone changed this outside Terraform". That is the cheapest guardrail there is.
+
+## 6. Workspaces and environments
+
+```bash
+terraform workspace list
+terraform workspace new staging
+terraform workspace select prod
+terraform workspace show
+```
+
+Workspaces share the same configuration and backend and differ only in state, which
+makes `select` a one-word way to point at production. For prod I prefer separate
+directories or a separate backend key per environment: the blast radius is visible in
+the path instead of hidden in the current workspace.
+
+## 7. Outputs, console, graph
+
+```bash
+terraform output
+terraform output -json | jq -r '.db_endpoint.value'
+terraform console
+```
+
+```text
+> aws_instance.web[0].private_ip
+> cidrsubnet("10.0.0.0/16", 8, 3)
+```
+
+Outputs are the interface between modules and pipelines; `-json` is the form a script
+should read. `console` evaluates expressions against current state, which settles
+"what does this function return" without a plan.
+
+```bash
+terraform graph | dot -Tsvg > graph.svg
+```
+
+Needs graphviz. Worth it once, when a plan keeps recreating something and you want to
+see the dependency edge that causes it.
+
+## 8. Modules
+
+```bash
+terraform get -update
+terraform init -upgrade
+```
+
+```hcl
+module "vpc" {
+  source = "git::https://github.com/org/tf-modules.git//vpc?ref=v1.4.0"
+}
+```
+
+Pin modules to a tag or a commit. `?ref=main` means every plan silently picks up
+whatever landed in the module repository that morning, and the diff lands in your
+infrastructure instead of the module's pull request.
+
+## 9. Pipeline habits
+
+```bash
+export TF_IN_AUTOMATION=1
+export TF_LOG=DEBUG
+export TF_LOG_PATH=terraform.log
+terraform plan -input=false -no-color -lock-timeout=5m
+```
+
+`-input=false` fails instead of waiting for a prompt, which is the difference between a
+failed pipeline and a job that hangs for an hour. `-no-color` keeps logs readable.
+`-lock-timeout` waits for a state lock instead of dying on the first collision.
+`TF_LOG` is for a single debugging run: leave it off, it is verbose and can leak
+provider request detail into logs.
+
+What I actually run on a change:
+
+1. `terraform fmt -check -recursive` and `terraform validate`
+2. `terraform plan -out=tfplan -var-file=env/prod.tfvars`
+3. Read `Plan: X to add, Y to change, Z to destroy`, and read the destroy list by name
+4. `terraform apply tfplan`, from the same commit that produced it
+5. Smoke test the result, then check the cloud console for anything Terraform missed
+6. If the plan is surprising, `plan -refresh-only` first: drift and a bad diff look alike
+
+The two habits that prevent most Terraform incidents: a saved plan that is applied
+exactly once, and a lock file that is committed.
