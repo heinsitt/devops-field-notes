@@ -110,3 +110,104 @@ curl -s -u "$JENKINS_USER:$JENKINS_TOKEN" -H "Jenkins-Crumb: $CRUMB" -X POST \
 `buildWithParameters` is the endpoint for parameterised jobs; `build` silently ignores
 the query string. `/stop` marks the build aborted, which is not the same as killing a
 container the build started.
+
+## 6. Jobs as code
+
+```bash
+java -jar jenkins-cli.jar -s $JENKINS_URL -auth "$JENKINS_USER:$JENKINS_TOKEN" \
+  get-job deploy-api > jobs/deploy-api.xml
+java -jar jenkins-cli.jar -s $JENKINS_URL -auth "$JENKINS_USER:$JENKINS_TOKEN" \
+  update-job deploy-api < jobs/deploy-api.xml
+java -jar jenkins-cli.jar -s $JENKINS_URL -auth "$JENKINS_USER:$JENKINS_TOKEN" \
+  create-job deploy-api < jobs/deploy-api.xml
+```
+
+`get-job` and `update-job` turn a job into a file you can review in a pull request.
+`create-job` fails if the name already exists, which makes it safe in a bootstrap
+script; use `update-job` for the second run and later.
+
+```bash
+diff <(java -jar jenkins-cli.jar -s $JENKINS_URL -auth "$JENKINS_USER:$JENKINS_TOKEN" \
+  get-job deploy-api) jobs/deploy-api.xml
+```
+
+That diff is the honest answer to "did someone change this job in the UI". If the
+instance runs configuration-as-code, remember the reload will overwrite the UI edit:
+the file is the source of truth, the UI is a preview.
+
+## 7. Maintenance windows and agents
+
+```bash
+java -jar jenkins-cli.jar -s $JENKINS_URL -auth "$JENKINS_USER:$JENKINS_TOKEN" quiet-down
+java -jar jenkins-cli.jar -s $JENKINS_URL -auth "$JENKINS_USER:$JENKINS_TOKEN" safe-restart
+java -jar jenkins-cli.jar -s $JENKINS_URL -auth "$JENKINS_USER:$JENKINS_TOKEN" cancel-quiet-down
+```
+
+`quiet-down` stops new builds and lets running ones finish, so the window starts
+predictably. `safe-restart` waits for the queue to drain before restarting, which is
+what a plugin upgrade needs; plain `restart` cuts builds in half. If the restart is
+cancelled, `cancel-quiet-down` is the undo, otherwise the controller keeps refusing
+work forever.
+
+```bash
+curl -s -u "$JENKINS_USER:$JENKINS_TOKEN" \
+  "$JENKINS_URL/computer/api/json?tree=computer[displayName,offline,numExecutors]" \
+  | jq -r '.computer[] | "\(.displayName)\t\(.offline)\t\(.numExecutors)"'
+curl -s -u "$JENKINS_USER:$JENKINS_TOKEN" -H "Jenkins-Crumb: $CRUMB" -X POST \
+  "$JENKINS_URL/computer/build-01/toggleOffline?offlineMessage=maintenance"
+```
+
+Taking an agent offline before touching its host is the difference between a
+maintenance window and an outage. `offline: true` with executors still listed is
+normal: the agent is parked, not removed.
+
+## 8. The Groovy script console
+
+```bash
+echo 'println Jenkins.instance.getItemByFullName("deploy-api").getLastBuild().result' \
+  | java -jar jenkins-cli.jar -s $JENKINS_URL -auth "$JENKINS_USER:$JENKINS_TOKEN" groovy =
+```
+
+`groovy =` reads the script from stdin. It runs with the full rights of the account
+behind the token, so treat it as root on the controller: never leave it reachable by
+accounts that should not have admin.
+
+```groovy
+Jenkins.instance.getAllItems(Job.class)
+  .findAll { it.fullName.startsWith("legacy/") }
+  .each { it.setDisabled(true); println "disabled ${it.fullName}" }
+```
+
+Bulk changes are what the console is for: disabling a folder of retired jobs, fixing a
+label across fifty jobs, listing every job that still points at a dead agent. Anything
+you do twice by hand belongs here once, then in configuration as code.
+
+## 9. Recipes and safety
+
+```bash
+while [ "$(curl -s -u "$JENKINS_USER:$JENKINS_TOKEN" \
+  "$JENKINS_URL/job/deploy-api/lastBuild/api/json?tree=result" | jq -r .result)" = "null" ]; do
+  sleep 10
+done
+```
+
+That is the wait loop for a build triggered by something else. `result` stays `null`
+until the build finishes, so it is a better signal than `building`, which is missing
+on older builds.
+
+```bash
+java -jar jenkins-cli.jar -s $JENKINS_URL -auth "$JENKINS_USER:$JENKINS_TOKEN" \
+  build deploy-api -f || { echo "deploy-api failed"; exit 1; }
+```
+
+`build -f` exits non-zero when the build fails, which is what makes it usable inside
+another pipeline or a cron wrapper.
+
+Safety rules I keep:
+
+- Token in an environment variable, not on the command line: arguments show up in `ps`.
+- HTTPS only. `-noCertificateCheck` is for a lab box, and it stays there.
+- Do not disable CSRF to make a script work: fetch the crumb instead.
+- One token per automation, so revoking it breaks one thing instead of everything.
+- The CLI operates a server; it does not define it. Job definitions belong in
+  pipelines, JCasC or Job DSL, in Git, with a review.
