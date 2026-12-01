@@ -18,6 +18,7 @@ up twice, and the reason I chose them the first time.
 | [Kubernetes CLI](notes/kubernetes-cli.md) | Contexts, reading the cluster, logs and debug, apply and rollback, jobs and secrets, nodes and capacity, RBAC, output shaping |
 | [Observability](notes/observability.md) | PromQL worth memorising, and alert rules that do not page at 3am for nothing |
 | [Observability CLI](notes/observability-cli.md) | Metrics endpoints and promtool, the Prometheus and Alertmanager APIs, Grafana, Loki, Zabbix, Datadog, and a triage order |
+| [Terraform CLI](notes/terraform-cli.md) | Init and the lock file, plan and exit codes, apply and destroy, state surgery, import and drift, workspaces, modules, pipeline habits |
 
 ## How these are written
 
