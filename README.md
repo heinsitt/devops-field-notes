@@ -19,6 +19,7 @@ up twice, and the reason I chose them the first time.
 | [Observability](notes/observability.md) | PromQL worth memorising, and alert rules that do not page at 3am for nothing |
 | [Observability CLI](notes/observability-cli.md) | Metrics endpoints and promtool, the Prometheus and Alertmanager APIs, Grafana, Loki, Zabbix, Datadog, and a triage order |
 | [Terraform CLI](notes/terraform-cli.md) | Init and the lock file, plan and exit codes, apply and destroy, state surgery, import and drift, workspaces, modules, pipeline habits |
+| [Jenkins CLI](notes/jenkins-cli.md) | The bundled CLI, tokens, jobs and builds, the REST API with CSRF crumbs, jobs as code, maintenance windows, the Groovy console, recipes |
 
 ## How these are written
 
