@@ -10,6 +10,9 @@ up twice, and the reason I chose them the first time.
 
 | Note | What is inside |
 | :-- | :-- |
+| [DevOps concepts](notes/devops-concepts.md) | What DevOps actually is: CALMS, CI vs delivery vs deployment, the four keys, flow, and what it is not |
+| [SRE concepts](notes/sre-concepts.md) | SLI, SLO and SLA, error budgets with the real numbers, toil, incidents, postmortems, capacity, RED and USE |
+| [DevOps vs SRE](notes/devops-vs-sre.md) | The side-by-side difference, where they overlap, platform engineering, and how to combine them in a small team |
 | [Linux](notes/linux.md) | Processes, disks, services and logs on a fresh host |
 | [Linux CLI](notes/linux-cli.md) | The command line itself: files, text pipelines, processes, network, transfers and log triage |
 | [Docker](notes/docker.md) | Build, run, inspect and clean up without guessing |
@@ -25,6 +28,8 @@ up twice, and the reason I chose them the first time.
 ## How these are written
 
 - Command first, then one line of reasoning, then the trap.
+- Concept notes use the same idea in prose: definition, why it matters, then the
+  mistake teams actually make.
 - Distro or version specific behaviour is marked, not assumed.
 - Anything destructive is labelled before it appears, not after.
 
