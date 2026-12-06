@@ -13,6 +13,8 @@ up twice, and the reason I chose them the first time.
 | [DevOps concepts](notes/devops-concepts.md) | What DevOps actually is: CALMS, CI vs delivery vs deployment, the four keys, flow, and what it is not |
 | [SRE concepts](notes/sre-concepts.md) | SLI, SLO and SLA, error budgets with the real numbers, toil, incidents, postmortems, capacity, RED and USE |
 | [DevOps vs SRE](notes/devops-vs-sre.md) | The side-by-side difference, where they overlap, platform engineering, and how to combine them in a small team |
+| [Platform engineering](notes/platform-engineering.md) | What an internal developer platform is, why cognitive load created the role, golden paths, what to build first, how to measure it, anti-patterns |
+| [DevOps vs SRE vs platform](notes/devops-sre-platform-compared.md) | The three roles side by side, why a company needs each, how they fit in one org, and choosing by symptom |
 | [Linux](notes/linux.md) | Processes, disks, services and logs on a fresh host |
 | [Linux CLI](notes/linux-cli.md) | The command line itself: files, text pipelines, processes, network, transfers and log triage |
 | [Docker](notes/docker.md) | Build, run, inspect and clean up without guessing |

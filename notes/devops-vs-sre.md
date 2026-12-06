@@ -68,6 +68,10 @@ solving Kubernetes and pipelines again, one team offers a paved road. It reduces
 cognitive load, which is the same goal as SRE's toil cap, approached from a different
 angle.
 
+The full treatment of the platform role, and a three-way comparison with the
+business case for each, lives in [`platform-engineering.md`](platform-engineering.md)
+and [`devops-sre-platform-compared.md`](devops-sre-platform-compared.md).
+
 ## 5. How they combine in one team
 
 The pattern that works at most companies:
