@@ -67,3 +67,5 @@ docker compose ps && docker compose logs -f --tail=50
 `up -d --build` after a code change, and `ps` to confirm the container was
 recreated rather than reused. A "successful" deploy that still serves the old code
 is almost always a container that was never recreated.
+
+Related: [Docker CLI](docker-cli.md).

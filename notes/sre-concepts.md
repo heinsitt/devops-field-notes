@@ -137,3 +137,5 @@ You do not need a 20-person SRE org to use this. Start with:
 4. A blameless postmortem within a week of every SEV1, with three action items that have
    owners.
 5. A weekly hour for toil: pick the most repeated manual task and automate it.
+
+Related: [DevOps concepts](devops-concepts.md), [DevOps vs SRE](devops-vs-sre.md).

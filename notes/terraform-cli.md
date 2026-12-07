@@ -3,6 +3,18 @@
 The commands around a normal change: initialise, plan, read the plan properly, apply,
 and clean up state when reality and the file disagree. Terraform only, no wrappers.
 
+## Contents
+
+1. Init, providers and the lock file
+2. Format, validate, plan
+3. Apply and destroy
+4. State
+5. Import and drift
+6. Workspaces and environments
+7. Outputs, console, graph
+8. Modules
+9. Pipeline habits
+
 ## 1. Init, providers and the lock file
 
 ```bash

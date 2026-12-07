@@ -4,6 +4,18 @@ Git is the tool every other note depends on, and the one people learn by copying
 commands until something breaks. This is the working set: the daily loop, the safe way
 back out of a mistake, and the three commands that find the commit that broke it.
 
+## Contents
+
+1. The daily loop
+2. Backing out of a mistake
+3. Branching and rebase
+4. Conflicts, and the ours/theirs trap
+5. Finding the commit that broke it
+6. Stash and worktrees
+7. Remotes, tags and pull request hygiene
+8. Configuration worth setting once
+9. Safety rules
+
 ## 1. The daily loop
 
 ```bash
@@ -203,3 +215,5 @@ hundred lines of other people's preferences.
   `git filter-repo --path .env --invert-paths` is necessary but not sufficient: assume
   the credential is already compromised, then rewrite history and force push with the
   team's agreement.
+
+Related: [Linux CLI](linux-cli.md).

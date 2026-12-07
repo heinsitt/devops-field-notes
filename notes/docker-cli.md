@@ -3,6 +3,18 @@
 The commands behind a normal day: build it, run it, read it, and clean up after it.
 Each entry says what the command is for and the flag that decides whether it works.
 
+## Contents
+
+1. Images and builds
+2. Running containers
+3. Logs and state
+4. Getting inside, and getting files out
+5. Compose
+6. Networks and ports
+7. Volumes and data
+8. Registry, auth and housekeeping
+9. Dockerfile habits worth keeping
+
 ## 1. Images and builds
 
 ```bash
@@ -207,3 +219,5 @@ status changes, and it is the fastest way to see what a restart loop is doing.
   instead of just `Up`.
 - Use multi-stage builds: build tools in the first stage, runtime in the last, and the
   final image gets small enough to pull in seconds.
+
+Related: [Docker](docker.md).

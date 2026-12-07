@@ -104,3 +104,5 @@ The order that works when there are three of you and no platform department:
 3. Make the change small enough to roll back in minutes, and practise the rollback once.
 4. Measure lead time and change failure rate before optimising anything else.
 5. Agree who is on call, and give them the authority to stop a release.
+
+Related: [SRE concepts](sre-concepts.md), [DevOps vs SRE](devops-vs-sre.md).

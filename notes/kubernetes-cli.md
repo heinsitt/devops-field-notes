@@ -4,6 +4,18 @@ The wider reference behind [`kubernetes.md`](kubernetes.md), which is the triage
 for a bad shift. This one is the command surface: contexts, reading the cluster,
 debugging, applying, capacity, access and output shaping.
 
+## Contents
+
+1. Contexts, before anything else
+2. Reading the cluster
+3. Logs, shells and debugging
+4. Applying and rolling back
+5. Jobs, cron jobs, config and secrets
+6. Nodes, scheduling and capacity
+7. Access and RBAC
+8. Output shaping and housekeeping
+9. One rule about writing
+
 ## 1. Contexts, before anything else
 
 ```bash

@@ -4,6 +4,18 @@ Ansible is one binary with a family of subcommands. This is the set I actually t
 inventory, ad-hoc checks, playbook runs that do not surprise anyone, and the vault work
 that keeps secrets out of Git.
 
+## Contents
+
+1. Inventory and config, before any task runs
+2. Connectivity and facts
+3. Ad-hoc commands worth knowing
+4. Running a playbook without surprises
+5. Vault
+6. Galaxy and collections
+7. Debugging a playbook
+8. Lint, and proving idempotency
+9. Recipes and safety
+
 ## 1. Inventory and config, before any task runs
 
 ```bash

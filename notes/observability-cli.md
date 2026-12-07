@@ -4,6 +4,18 @@ The commands behind "is it up, how fast, how often does it fail, and what change
 Prometheus, Alertmanager, Grafana, Loki, Zabbix and Datadog, in the order I reach for
 them. `observability.md` has the query patterns; this is the command surface.
 
+## Contents
+
+1. Read a metrics endpoint directly
+2. PromQL without opening a browser
+3. Prometheus itself
+4. Alertmanager
+5. Grafana
+6. Logs: journald and Loki
+7. Zabbix
+8. Datadog
+9. The triage order that actually works
+
 ## 1. Read a metrics endpoint directly
 
 ```bash
@@ -224,3 +236,5 @@ while the evidence is on screen.
 
 Dashboards are for humans, alerts are for machines, and every alert should carry a
 link to the runbook that says what to do at 3am.
+
+Related: [Observability](observability.md).

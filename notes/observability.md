@@ -60,3 +60,5 @@ decoration.
 - **Traces** for where the time went across services: sample hard, keep the errors.
 
 If a system has only logs, every incident starts with a grep and a guess.
+
+Related: [Observability CLI](observability-cli.md).

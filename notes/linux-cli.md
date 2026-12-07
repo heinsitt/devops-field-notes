@@ -3,6 +3,18 @@
 The commands I actually type, grouped the way I reach for them. Each one gets a
 line on why it is the right tool and a line on the flag that trips people up.
 
+## Contents
+
+1. Files, sizes and where the space went
+2. Text: grep, sed, awk, and the pipe
+3. Processes
+4. Services, timers and logs
+5. Network, ports and DNS
+6. Moving files around
+7. Shell habits that save time
+8. Log triage one-liners
+9. A note on reading all of this
+
 ## 1. Files, sizes and where the space went
 
 ```bash
@@ -223,3 +235,5 @@ because an OOM kill looks like a random crash from inside the container.
 Flags differ between GNU and BSD tools, and between Ubuntu and Alpine. When a
 command from a note fails, check `--help` on that host before assuming the note is
 wrong: it is usually the build, not the idea.
+
+Related: [Linux](linux.md).

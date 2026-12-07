@@ -62,3 +62,5 @@ vmstat 1 5
 Linux uses spare memory for cache, so a low `free` number is normal. Watch
 `available` and the `si`/`so` columns in `vmstat`: swap activity is the signal,
 not the cache.
+
+Related: [Linux CLI](linux-cli.md).

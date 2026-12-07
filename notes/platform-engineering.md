@@ -102,3 +102,5 @@ slice that pays for itself:
 4. Write the golden path down, in the repo, next to the template.
 
 That is enough to stop the third team from solving the same problem the second time.
+
+Related: [DevOps vs SRE vs platform](devops-sre-platform-compared.md).

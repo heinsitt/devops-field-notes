@@ -4,6 +4,18 @@ Two tools, one job: the bundled `jenkins-cli.jar` for job and build operations, 
 HTTP API for everything the CLI does not cover. I reach for the CLI when I want one
 command, and for `curl` when I want something a script can parse.
 
+## Contents
+
+1. Getting the CLI and authenticating
+2. Reading jobs and builds
+3. Triggering and following a build
+4. Build results from the API
+5. The REST API, with the CSRF crumb
+6. Jobs as code
+7. Maintenance windows and agents
+8. The Groovy script console
+9. Recipes and safety
+
 ## 1. Getting the CLI and authenticating
 
 ```bash

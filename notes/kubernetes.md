@@ -68,3 +68,5 @@ kubectl apply -f k8s/
 `diff` shows what will change before it changes. On a cluster with an admission
 controller or a GitOps sync, `apply` by hand is how drift starts: check whether
 Argo CD or Flux owns the resource first.
+
+Related: [Kubernetes CLI](kubernetes-cli.md).
