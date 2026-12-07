@@ -97,3 +97,109 @@ git config --global rerere.enabled true
 `rerere` remembers how you resolved a conflict and replays it the next time the same one
 appears. On a long rebase over a moving main branch it saves the same resolution a dozen
 times.
+
+## 5. Finding the commit that broke it
+
+```bash
+git log -S "retry_timeout" --oneline       # commits that added or removed a string
+git log -G "def .*retry" -p -- src/        # commits whose diff matches a regex
+git blame -w -C -C src/retry.py            # who changed each line, ignoring whitespace
+```
+
+`-S` (the pickaxe) answers "when did this string appear or disappear", which is usually
+the real question. `blame` with `-w -C -C` skips whitespace-only changes and follows code
+that moved between files, so it points at the person who wrote the logic instead of the
+one who reformatted it.
+
+```bash
+git bisect start
+git bisect bad                 # this commit is broken
+git bisect good v1.3.0         # this one was fine
+git bisect run ./scripts/test.sh
+```
+
+`bisect run` does the search for you: it checks out commits between the two points and
+runs your script, expecting a non-zero exit for bad. Twenty commits become five test runs.
+Finish with `git bisect reset`.
+
+## 6. Stash and worktrees
+
+```bash
+git stash push -u -m "wip: retry backoff"
+git stash list
+git stash pop                  # apply and drop
+git stash apply stash@{1}      # apply and keep
+```
+
+`-u` includes untracked files; without it a new file stays in the working tree and the
+stash is not the clean state you expected. `pop` deletes the entry after applying, so a
+conflict leaves you with nothing to retry: `apply` first when the stash matters.
+
+```bash
+git worktree add ../hotfix -b hotfix/prod-fix main
+git worktree list
+git worktree remove ../hotfix
+```
+
+A worktree is a second checkout of the same repository, so a production hotfix does not
+need a stash, a commit or a second clone. It is the cleanest way to work on two branches
+at once.
+
+## 7. Remotes, tags and pull request hygiene
+
+```bash
+git fetch --prune                  # update and delete branches that are gone upstream
+git push -u origin feature/retry   # set the upstream once
+git push --force-with-lease        # force, but only if nobody else pushed
+git cherry-pick -x <sha>           # copy one commit onto the current branch
+git tag -a v1.4.0 -m "retry backoff" && git push origin v1.4.0
+```
+
+`--force-with-lease` is the only acceptable force push: it refuses when the remote moved
+since your last fetch, which is the case where a plain `--force` would delete a
+colleague's work. `cherry-pick -x` records the original commit id in the message, so the
+copy can be traced back.
+
+```bash
+git clean -nd            # what would be deleted (dry run)
+git clean -fd            # delete untracked files
+```
+
+Always run the `-n` version first. `clean -fd` has no undo, and it does not care that the
+file was three hours of work you forgot to `git add`.
+
+## 8. Configuration worth setting once
+
+```bash
+git config --global pull.ff only          # no surprise merge commits on pull
+git config --global rerere.enabled true   # remember conflict resolutions
+git config --global push.autoSetupRemote true
+git config --global init.defaultBranch main
+git config --global core.pager "less -FRX"
+```
+
+```bash
+git config --global alias.lg "log --oneline --graph --decorate -20"
+git config --global alias.undo "reset --soft HEAD~1"
+```
+
+Aliases are cheap and personal. The two that earn their keep are a readable `lg` and an
+`undo` that uncommits without deleting work.
+
+`.gitignore` is for files every clone should ignore. `.git/info/exclude` is for your own
+local noise, like the scratch directory you use for debugging. Putting editor folders in
+`.gitignore` because you cannot configure your editor is how a repository ends up with a
+hundred lines of other people's preferences.
+
+## 9. Safety rules
+
+- **Never force push a shared branch.** `--force-with-lease`, and only on your own branch.
+- **Branch before you rebase.** `git switch -c backup/pre-rebase` costs a second and makes
+  a bad interactive rebase a non-event.
+- **Commit before you experiment.** The reflog saves commits, not uncommitted files.
+- **Read `git status` before `reset --hard`, `clean -fd` or `checkout .`.** All three
+  destroy work, and none of them ask twice.
+- **If a secret reaches a commit, rotate it first.** Removing it from history with
+  `git filter-repo --path .env --invert-paths` is necessary but not sufficient: assume
+  the credential is already compromised, then rewrite history and force push with the
+  team's agreement.
