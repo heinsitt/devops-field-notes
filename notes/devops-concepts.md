@@ -106,3 +106,5 @@ The order that works when there are three of you and no platform department:
 5. Agree who is on call, and give them the authority to stop a release.
 
 Related: [SRE concepts](sre-concepts.md), [DevOps vs SRE](devops-vs-sre.md).
+
+Related: [DevOps in banking](devops-in-banking.md) for the same ideas under regulatory constraints.

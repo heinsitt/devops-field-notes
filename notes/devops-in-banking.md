@@ -9,6 +9,21 @@ from a conference stage.
 > the problem, and confirm the numbers, reporting timelines and retention periods with
 > your compliance and risk teams before you build a policy around them.
 
+## Contents
+
+1. Why banking is genuinely different
+2. The real tension is speed against evidence
+3. Change management that helps
+4. Segregation of duties inside a pipeline
+5. Audit by default
+6. Environment and data discipline
+7. The release calendar is a control
+8. Reliability targets with a regulator in the room
+9. Blameless inside, accountable outside
+10. What to automate first
+11. Anti-patterns
+12. First 90 days
+
 ## 1. Why banking is genuinely different
 
 Four things are true here that are not true of a side project:
@@ -196,3 +211,5 @@ If you are the person trying to bring this mindset into a bank, in this order:
    not write it.
 6. **Keep the regulator and risk team close.** The teams that ship safely in banks are the
    ones that brought compliance into the design review, not the ones that surprised them.
+
+Related: [DevOps concepts](devops-concepts.md), [SRE concepts](sre-concepts.md).

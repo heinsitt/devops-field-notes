@@ -25,6 +25,7 @@ The thinking before the commands.
 | Note | What is inside |
 | :-- | :-- |
 | [DevOps concepts](notes/devops-concepts.md) | What DevOps actually is: CALMS, CI vs delivery vs deployment, the four keys, flow, and what it is not |
+| [DevOps in banking](notes/devops-in-banking.md) | The same practices under regulation: change classes, segregation of duties, the audit trail, release freezes, tiered SLOs, blameless inside and accountable outside, what to automate first, first 90 days |
 | [SRE concepts](notes/sre-concepts.md) | SLI, SLO and SLA, error budgets with the real numbers, toil, incidents, postmortems, capacity, RED and USE |
 | [DevOps vs SRE](notes/devops-vs-sre.md) | The side-by-side difference, where they overlap, and how to combine them in a small team |
 | [Platform engineering](notes/platform-engineering.md) | What an internal developer platform is, why cognitive load created the role, golden paths, what to build first, how to measure it, anti-patterns |
